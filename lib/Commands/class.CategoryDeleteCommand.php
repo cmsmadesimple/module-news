@@ -1,13 +1,14 @@
 <?php
 namespace News\Commands;
 use CMSMS\CLI\App;
-use CMSMS\CLI\GetOptExt\Command;
 use CMSMS\CLI\GetOptExt\Option;
 use CMSMS\CLI\GetOptExt\GetOpt;
 use GetOpt\Operand;
 
-class CategoryDeleteCommand extends Command
+class CategoryDeleteCommand extends NewsCommand
 {
+    protected const PERMISSION = 'Modify Site Preferences';
+
     public function __construct(App $app)
     {
         parent::__construct($app, 'news-category-delete');
@@ -25,7 +26,7 @@ class CategoryDeleteCommand extends Command
         return 'Delete a News category by ID or name. Refuses if articles exist unless --force is used.';
     }
 
-    public function handle()
+    protected function runNews($uid, $remote)
     {
         $category = trim($this->getOperand('category')->getValue());
         $force = $this->getOption('force')->getValue();

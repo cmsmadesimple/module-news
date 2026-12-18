@@ -1,12 +1,13 @@
 <?php
 namespace News\Commands;
 use CMSMS\CLI\App;
-use CMSMS\CLI\GetOptExt\Command;
 use CMSMS\CLI\GetOptExt\Option;
 use CMSMS\CLI\GetOptExt\GetOpt;
 
-class ArticleListCommand extends Command
+class ArticleListCommand extends NewsCommand
 {
+    protected const PERMISSION = 'Modify News';
+
     public function __construct(App $app)
     {
         parent::__construct($app, 'news-list');
@@ -26,7 +27,7 @@ class ArticleListCommand extends Command
         return 'Display a list of News articles with optional category and status filters';
     }
 
-    public function handle()
+    protected function runNews($uid, $remote)
     {
         $category = $this->getOption('category')->getValue();
         $status = $this->getOption('status')->getValue();

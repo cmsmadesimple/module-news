@@ -1,13 +1,14 @@
 <?php
 namespace News\Commands;
 use CMSMS\CLI\App;
-use CMSMS\CLI\GetOptExt\Command;
 use CMSMS\CLI\GetOptExt\Option;
 use CMSMS\CLI\GetOptExt\GetOpt;
 use GetOpt\Operand;
 
-class ArticleCreateCommand extends Command
+class ArticleCreateCommand extends NewsCommand
 {
+    protected const PERMISSION = 'Modify News';
+
     public function __construct(App $app)
     {
         parent::__construct($app, 'news-create');
@@ -36,7 +37,7 @@ class ArticleCreateCommand extends Command
         return 'Create a new News article with title, content, category, URL, and custom field values';
     }
 
-    public function handle()
+    protected function runNews($uid, $remote)
     {
         $title = trim($this->getOperand('title')->getValue());
         $content = $this->getOption('content')->getValue();
@@ -51,6 +52,10 @@ class ArticleCreateCommand extends Command
         $extra = $this->getOption('extra')->getValue();
         $searchable = $this->getOption('searchable')->getValue();
         $fields = $this->getOption('set-field')->getValue();
+
+        if ($remote) {
+            $this->checkArticleOptions($status, $file);
+        }
 
         // Content from file
         if ($file) {
@@ -71,6 +76,9 @@ class ArticleCreateCommand extends Command
 
         // Defaults
         if (!$status) $status = 'published';
+        if ($remote && $status === 'published') {
+            $this->requireApproval($uid);
+        }
         if (!$url) $url = munge_string_to_url($title, true);
         if ($searchable === null) $searchable = 1;
         $now = $db->DbTimeStamp(time());
@@ -97,7 +105,7 @@ class ArticleCreateCommand extends Command
             $extra ?: '',
             $url,
             (int) $searchable,
-            1 // author_id (admin)
+            $uid
         ];
 
         $dbr = $db->Execute($sql, $params);

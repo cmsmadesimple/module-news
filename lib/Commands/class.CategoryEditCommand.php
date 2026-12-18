@@ -1,13 +1,14 @@
 <?php
 namespace News\Commands;
 use CMSMS\CLI\App;
-use CMSMS\CLI\GetOptExt\Command;
 use CMSMS\CLI\GetOptExt\Option;
 use CMSMS\CLI\GetOptExt\GetOpt;
 use GetOpt\Operand;
 
-class CategoryEditCommand extends Command
+class CategoryEditCommand extends NewsCommand
 {
+    protected const PERMISSION = 'Modify Site Preferences';
+
     public function __construct(App $app)
     {
         parent::__construct($app, 'news-category-edit');
@@ -26,7 +27,7 @@ class CategoryEditCommand extends Command
         return 'Update a News category name or parent by ID or name';
     }
 
-    public function handle()
+    protected function runNews($uid, $remote)
     {
         $category = trim($this->getOperand('category')->getValue());
         $new_name = $this->getOption('name')->getValue();

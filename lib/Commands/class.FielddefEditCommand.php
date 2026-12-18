@@ -1,13 +1,14 @@
 <?php
 namespace News\Commands;
 use CMSMS\CLI\App;
-use CMSMS\CLI\GetOptExt\Command;
 use CMSMS\CLI\GetOptExt\Option;
 use CMSMS\CLI\GetOptExt\GetOpt;
 use GetOpt\Operand;
 
-class FielddefEditCommand extends Command
+class FielddefEditCommand extends NewsCommand
 {
+    protected const PERMISSION = 'Modify Site Preferences';
+
     public function __construct(App $app)
     {
         parent::__construct($app, 'news-fielddef-edit');
@@ -29,7 +30,7 @@ class FielddefEditCommand extends Command
         return 'Update a News custom field definition by ID or name';
     }
 
-    public function handle()
+    protected function runNews($uid, $remote)
     {
         $field = trim($this->getOperand('field')->getValue());
         $new_name = $this->getOption('name')->getValue();

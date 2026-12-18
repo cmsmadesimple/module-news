@@ -1,13 +1,14 @@
 <?php
 namespace News\Commands;
 use CMSMS\CLI\App;
-use CMSMS\CLI\GetOptExt\Command;
 use CMSMS\CLI\GetOptExt\Option;
 use CMSMS\CLI\GetOptExt\GetOpt;
 use GetOpt\Operand;
 
-class ArticleEditCommand extends Command
+class ArticleEditCommand extends NewsCommand
 {
+    protected const PERMISSION = 'Modify News';
+
     public function __construct(App $app)
     {
         parent::__construct($app, 'news-edit');
@@ -37,7 +38,7 @@ class ArticleEditCommand extends Command
         return 'Update an existing News article by ID or URL slug. Specify fields to change.';
     }
 
-    public function handle()
+    protected function runNews($uid, $remote)
     {
         $article = trim($this->getOperand('article')->getValue());
         $new_title = $this->getOption('title')->getValue();
@@ -54,6 +55,10 @@ class ArticleEditCommand extends Command
         $searchable = $this->getOption('searchable')->getValue();
         $fields = $this->getOption('set-field')->getValue();
 
+        if ($remote) {
+            $this->checkArticleOptions($status, $file);
+        }
+
         // Content from file
         if ($file) {
             if (!is_file($file)) throw new \RuntimeException("File not found: $file");
@@ -65,12 +70,16 @@ class ArticleEditCommand extends Command
 
         // Resolve article by ID or URL slug
         if (is_numeric($article)) {
-            $row = $db->GetRow("SELECT news_id, news_title, news_url FROM {$prefix}module_news WHERE news_id = ?", [(int) $article]);
+            $row = $db->GetRow("SELECT news_id, news_title, news_url, status FROM {$prefix}module_news WHERE news_id = ?", [(int) $article]);
         } else {
-            $row = $db->GetRow("SELECT news_id, news_title, news_url FROM {$prefix}module_news WHERE news_url = ?", [$article]);
+            $row = $db->GetRow("SELECT news_id, news_title, news_url, status FROM {$prefix}module_news WHERE news_url = ?", [$article]);
         }
         if (!$row) throw new \RuntimeException("Article '$article' not found");
         $article_id = (int) $row['news_id'];
+
+        if ($remote && ($status === 'published' || $row['status'] !== 'draft')) {
+            $this->requireApproval($uid);
+        }
 
         // Build UPDATE
         $updates = [];

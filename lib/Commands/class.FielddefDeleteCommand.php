@@ -1,13 +1,14 @@
 <?php
 namespace News\Commands;
 use CMSMS\CLI\App;
-use CMSMS\CLI\GetOptExt\Command;
 use CMSMS\CLI\GetOptExt\Option;
 use CMSMS\CLI\GetOptExt\GetOpt;
 use GetOpt\Operand;
 
-class FielddefDeleteCommand extends Command
+class FielddefDeleteCommand extends NewsCommand
 {
+    protected const PERMISSION = 'Modify Site Preferences';
+
     public function __construct(App $app)
     {
         parent::__construct($app, 'news-fielddef-delete');
@@ -24,7 +25,7 @@ class FielddefDeleteCommand extends Command
         return 'Delete a News custom field definition by ID or name. Also removes all stored values for that field.';
     }
 
-    public function handle()
+    protected function runNews($uid, $remote)
     {
         $field = trim($this->getOperand('field')->getValue());
 

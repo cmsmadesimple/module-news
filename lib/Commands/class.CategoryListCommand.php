@@ -1,12 +1,13 @@
 <?php
 namespace News\Commands;
 use CMSMS\CLI\App;
-use CMSMS\CLI\GetOptExt\Command;
 use CMSMS\CLI\GetOptExt\Option;
 use CMSMS\CLI\GetOptExt\GetOpt;
 
-class CategoryListCommand extends Command
+class CategoryListCommand extends NewsCommand
 {
+    protected const PERMISSION = 'Modify News';
+
     public function __construct(App $app)
     {
         parent::__construct($app, 'news-category-list');
@@ -23,7 +24,7 @@ class CategoryListCommand extends Command
         return 'Display all News categories with their ID, name, and parent';
     }
 
-    public function handle()
+    protected function runNews($uid, $remote)
     {
         $json = $this->getOption('output-json')->getValue();
 

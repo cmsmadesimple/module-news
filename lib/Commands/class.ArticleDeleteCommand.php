@@ -1,13 +1,14 @@
 <?php
 namespace News\Commands;
 use CMSMS\CLI\App;
-use CMSMS\CLI\GetOptExt\Command;
 use CMSMS\CLI\GetOptExt\Option;
 use CMSMS\CLI\GetOptExt\GetOpt;
 use GetOpt\Operand;
 
-class ArticleDeleteCommand extends Command
+class ArticleDeleteCommand extends NewsCommand
 {
+    protected const PERMISSION = 'Delete News';
+
     public function __construct(App $app)
     {
         parent::__construct($app, 'news-delete');
@@ -24,7 +25,7 @@ class ArticleDeleteCommand extends Command
         return 'Delete a News article by ID or URL slug. Removes the article, its field values, and its static route.';
     }
 
-    public function handle()
+    protected function runNews($uid, $remote)
     {
         $article = trim($this->getOperand('article')->getValue());
 

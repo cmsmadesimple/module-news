@@ -1,13 +1,14 @@
 <?php
 namespace News\Commands;
 use CMSMS\CLI\App;
-use CMSMS\CLI\GetOptExt\Command;
 use CMSMS\CLI\GetOptExt\Option;
 use CMSMS\CLI\GetOptExt\GetOpt;
 use GetOpt\Operand;
 
-class CategoryCreateCommand extends Command
+class CategoryCreateCommand extends NewsCommand
 {
+    protected const PERMISSION = 'Modify Site Preferences';
+
     public function __construct(App $app)
     {
         parent::__construct($app, 'news-category-create');
@@ -25,7 +26,7 @@ class CategoryCreateCommand extends Command
         return 'Create a new News category with an optional parent';
     }
 
-    public function handle()
+    protected function runNews($uid, $remote)
     {
         $name = trim($this->getOperand('name')->getValue());
         $parent = $this->getOption('parent')->getValue();

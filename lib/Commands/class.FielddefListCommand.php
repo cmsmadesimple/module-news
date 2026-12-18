@@ -1,12 +1,13 @@
 <?php
 namespace News\Commands;
 use CMSMS\CLI\App;
-use CMSMS\CLI\GetOptExt\Command;
 use CMSMS\CLI\GetOptExt\Option;
 use CMSMS\CLI\GetOptExt\GetOpt;
 
-class FielddefListCommand extends Command
+class FielddefListCommand extends NewsCommand
 {
+    protected const PERMISSION = 'Modify News';
+
     public function __construct(App $app)
     {
         parent::__construct($app, 'news-fielddef-list');
@@ -23,7 +24,7 @@ class FielddefListCommand extends Command
         return 'Display all custom field definitions for News articles';
     }
 
-    public function handle()
+    protected function runNews($uid, $remote)
     {
         $json = $this->getOption('output-json')->getValue();
 

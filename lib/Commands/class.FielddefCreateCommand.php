@@ -1,13 +1,14 @@
 <?php
 namespace News\Commands;
 use CMSMS\CLI\App;
-use CMSMS\CLI\GetOptExt\Command;
 use CMSMS\CLI\GetOptExt\Option;
 use CMSMS\CLI\GetOptExt\GetOpt;
 use GetOpt\Operand;
 
-class FielddefCreateCommand extends Command
+class FielddefCreateCommand extends NewsCommand
 {
+    protected const PERMISSION = 'Modify Site Preferences';
+
     public function __construct(App $app)
     {
         parent::__construct($app, 'news-fielddef-create');
@@ -28,7 +29,7 @@ class FielddefCreateCommand extends Command
         return 'Create a new custom field definition for News articles. Types: textbox, textarea, checkbox, dropdown, linkedfile, file';
     }
 
-    public function handle()
+    protected function runNews($uid, $remote)
     {
         $name = trim($this->getOperand('name')->getValue());
         $type = $this->getOption('type')->getValue() ?: 'textbox';

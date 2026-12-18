@@ -361,10 +361,6 @@ class News extends CMSModule
 
     public function get_cli_commands($app)
     {
-        $dir = __DIR__ . '/lib/Commands/';
-        foreach (glob($dir . 'class.*.php') as $file) {
-            require_once $file;
-        }
         return [
             new \News\Commands\ArticleListCommand($app),
             new \News\Commands\ArticleCreateCommand($app),
