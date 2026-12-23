@@ -90,7 +90,7 @@ class ArticleEditCommand extends NewsCommand
         if ($content !== null) { $updates[] = 'news_data = ?'; $params[] = $content; }
         if ($summary !== null) { $updates[] = 'summary = ?'; $params[] = $summary; }
         if ($url !== null) { $updates[] = 'news_url = ?'; $params[] = $url; }
-        if ($status !== null) { $updates[] = 'status = ?'; $params[] = $status; }
+        if ($status !== null && $status !== $row['status']) { $updates[] = 'status = ?'; $params[] = $status; }
         if ($extra !== null) { $updates[] = 'news_extra = ?'; $params[] = $extra; }
         if ($searchable !== null) { $updates[] = 'searchable = ?'; $params[] = (int) $searchable; }
 
@@ -105,15 +105,28 @@ class ArticleEditCommand extends NewsCommand
         if ($start_date) { $updates[] = "start_time = " . $db->DbTimeStamp(strtotime($start_date)); }
         if ($end_date) { $updates[] = "end_time = " . $db->DbTimeStamp(strtotime($end_date)); }
 
-        if (empty($updates) && empty($fields)) {
+        // A status-only retry can repair a route without touching modified_date.
+        $route_only = empty($updates) && empty($fields);
+        if ($route_only && $status === null) {
             throw new \RuntimeException('Please specify at least one option to change');
+        }
+
+        // A draft can already have a slug. Check the destination before saving.
+        $slug = $url ?? $row['news_url'];
+        $needs_route = ($status ?? $row['status']) === 'published' && trim((string) $slug) !== '';
+        $route = $needs_route ? \cms_route_manager::find_match($slug, true, true) : null;
+        if ($route && ($route['key1'] !== 'News' || (int) $route['key2'] !== $article_id)) {
+            if ($remote) throw new \DomainException('This URL is already in use.');
+            throw new \RuntimeException("URL '$slug' is already in use");
         }
 
         if (!empty($updates)) {
             $updates[] = "modified_date = $now";
             $params[] = $article_id;
             $sql = "UPDATE {$prefix}module_news SET " . implode(', ', $updates) . " WHERE news_id = ?";
-            $db->Execute($sql, $params);
+            if (!$db->Execute($sql, $params)) {
+                throw new \RuntimeException("Failed to update article $article_id");
+            }
         }
 
         // Set custom field values
@@ -141,12 +154,21 @@ class ArticleEditCommand extends NewsCommand
             }
         }
 
-        // Re-register route if URL changed
-        if ($url !== null && $url !== $row['news_url']) {
-            \cms_route_manager::del_static($row['news_url'], 'News');
-            \news_admin_ops::register_static_route($url, $article_id);
+        // Only remove this article's routes. An empty term alone matches all News routes.
+        if (!$needs_route || $slug !== $row['news_url']) {
+            if (!\news_admin_ops::delete_static_route($article_id)) {
+                throw new \RuntimeException("Failed to remove the route for article $article_id");
+            }
+            $route = null;
+        }
+        if ($needs_route && !$route && !\news_admin_ops::register_static_route($slug, $article_id)) {
+            throw new \RuntimeException("Failed to register the route for article $article_id");
         }
 
-        echo "Updated article $article_id\n";
+        if ($route_only) {
+            echo "Checked routes for article $article_id\n";
+        } else {
+            echo "Updated article $article_id\n";
+        }
     }
 }
