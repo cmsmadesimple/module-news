@@ -13,6 +13,16 @@ abstract class NewsCommand extends Command
         $this->authenticatedUserId = $uid;
     }
 
+    final public function canRunAs(int $uid): bool
+    {
+        return $uid > 0 && \check_permission($uid, static::PERMISSION);
+    }
+
+    final public function getCliOnlyOptions(): array
+    {
+        return ['file'];
+    }
+
     final public function handle()
     {
         $uid = $this->authenticatedUserId;
@@ -26,7 +36,7 @@ abstract class NewsCommand extends Command
             throw new \DomainException('News requires an authenticated CMSMS account.');
         }
         $user = \UserOperations::get_instance()->LoadUserByID($uid);
-        if (!$user || !$user->active || !$user->adminaccess || !\check_permission($uid, static::PERMISSION)) {
+        if (!$user || !$user->active || !$user->adminaccess || !$this->canRunAs($uid)) {
             throw new \DomainException('Permission denied for this News command.');
         }
         return $this->runNews($uid, true);

@@ -359,6 +359,11 @@ class News extends CMSModule
         return FALSE;
     }
 
+    public function canRunSiteAgentCommand(int $uid, $command, ?array $arguments = null): bool
+    {
+        return $command instanceof \News\Commands\NewsCommand && $command->canRunAs($uid);
+    }
+
     public function get_cli_commands($app)
     {
         return [
