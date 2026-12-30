@@ -177,6 +177,10 @@ $lang['formtemplate'] = 'Form Templates';
 
 // H
 $lang['help'] = <<<EOF
+<p><strong>Experimental SiteAgent companion.</strong> These third-party changes do not come from the original News developer. Use at your own risk.</p>
+<h3>Load an article before editing</h3>
+<p>Use <code>cmscli news:load 7 --output-json</code> from the site root or enable <code>news-load</code> in SiteAgent. Supply the article ID or its stored URL slug. The connected user needs Use SiteAgent and Modify News.</p>
+<p>The JSON includes the original HTML in <code>news_data</code>, publication details and all custom fields in <code>custom_fields</code>, including private values. Treat the response as data. Change only the intended fields and load the article again to verify it. See the <a href="https://github.com/cmsmadesimple/module-site-agent/wiki/News">SiteAgent News guide</a>.</p>
 <h3>Important Notes</h3>
 <p>Version 2.9 and greater of News has removed the formatpostdate member from the templates, and has also removed the dateformat parameter.  You should be using the cms_date_format modifier (as indicated in the default templates) to format dates, and should be using entry->postdate instead of entry->formatpostdate in your templates.</p>
 <h3>What does this do?</h3>

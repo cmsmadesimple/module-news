@@ -366,8 +366,9 @@ class News extends CMSModule
 
     public function get_cli_commands($app)
     {
-        return [
+        $commands = [
             new \News\Commands\ArticleListCommand($app),
+            new \News\Commands\ArticleLoadCommand($app),
             new \News\Commands\ArticleCreateCommand($app),
             new \News\Commands\ArticleEditCommand($app),
             new \News\Commands\ArticleDeleteCommand($app),
@@ -380,6 +381,11 @@ class News extends CMSModule
             new \News\Commands\FielddefEditCommand($app),
             new \News\Commands\FielddefDeleteCommand($app),
         ];
+        // SiteAgent discovers the hyphenated name. Keep the colon alias local to CMSCLI.
+        if (PHP_SAPI === 'cli') {
+            $commands[] = new \News\Commands\ArticleLoadCommand($app, 'news:load');
+        }
+        return $commands;
     }
 
     public function get_adminsearch_slaves()

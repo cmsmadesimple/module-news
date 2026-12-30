@@ -1,4 +1,7 @@
 <ul>
+<li><p>SiteAgent companion (unreleased)</p>
+<p>Load a complete article by ID or slug with news-load or its CMSCLI alias news:load. Read original HTML, publication settings and custom fields with Modify News permission.</p></li>
+<li><p>Version 2.51.15-siteagent.1</p><p>SiteAgent companion with authenticated commands and static route updates for publishing, unpublishing and renaming articles.</p></li>
 <li>
 <p>Version 2.51.14</p>
 <p>- Fixed BR #12794 - News-fields typo item_orderr;</p>
